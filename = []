@@ -1,0 +1,80 @@
+[1mdiff --git a/flask_app.py b/flask_app.py[m
+[1mindex 8bd2295..4bfb992 100755[m
+[1m--- a/flask_app.py[m
+[1m+++ b/flask_app.py[m
+[36m@@ -1,38 +1,37 @@[m
+ #!/usr/bin/env python3[m
+ [m
+[32m+[m[32mimport os[m
+ from flask import Flask, redirect, render_template, request, url_for[m
+[32m+[m[32mfrom flask_sqlalchemy import SQLAlchemy[m
+ [m
+ app = Flask(__name__)[m
+ app.config["DEBUG"] = True[m
+[31m-comments = [][m
+[31m-[m
+[31m-#@app.route('/')[m
+[31m-#def home():[m
+[31m-#    return "<h1>Welcome to Dasmond's website</h>"[m
+[31m-[m
+[31m-@app.route("/", methods=["GET", "POST"])[m
+[31m-def index():[m
+[31m-    if request.method == "GET":[m
+[31m-        return render_template("main_page.html", comments=comments)[m
+[31m-[m
+[31m-    comments.append(request.form["contents"])[m
+[31m-    return redirect(url_for('index'))[m
+[31m-[m
+[31m-[m
+[31m-[m
+[31m-[m
+[31m-[m
+[31m-[m
+[31m-[m
+[31m-[m
+[31m-[m
+[31m-[m
+[31m-[m
+ [m
+[32m+[m[32mbasedir = os.path.abspath(os.path.dirname(__file__))[m
+[32m+[m[32mapp.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///" + os.path.join(basedir, "comments.db")[m
+[32m+[m[32mapp.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False[m
+ [m
+[32m+[m[32mdb = SQLAlchemy(app)[m
+ [m
+[32m+[m[32mclass Comment(db.Model):[m
+[32m+[m[32m    __tablename__ = "comments"[m
+[32m+[m[32m    id = db.Column(db.Integer, primary_key=True)[m
+[32m+[m[32m    content = db.Column(db.String(4096))[m
+ [m
+[32m+[m[32mwith app.app_context():[m
+[32m+[m[32m    db.create_all()[m
+ [m
+ [m
+[32m+[m[32m@app.route("/", methods=["GET", "POST"])[m
+[32m+[m[32mdef index():[m
+[32m+[m[32m    if request.method == "GET":[m
+[32m+[m[32m        return render_template("main_page.html", comments=Comment.query.all())[m
+ [m
+[32m+[m[32m    comment = Comment(content=request.form["contents"])[m
+[32m+[m[32m    db.session.add(comment)[m
+[32m+[m[32m    db.session.commit()[m
+[32m+[m[32m    return redirect(url_for('index'))[m
+ [m
+[32m+[m[32m@app.route("/login/")[m
+[32m+[m[32mdef login():[m
+[32m+[m[32m    return render_template("login_page.html")[m
+\ No newline at end of file[m
+[1mdiff --git a/templates/main_page.html b/templates/main_page.html[m
+[1mindex a16c804..8466810 100644[m
+[1m--- a/templates/main_page.html[m
+[1m+++ b/templates/main_page.html[m
+[36m@@ -4,7 +4,7 @@[m
+     <meta http-equiv="X-UA-Compatible" content="IE=edge">[m
+     <meta name="viewport" content="width=device-width, initial-scale=1">[m
+     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css" integrity="sha512-dTfge/zgoMYpP7QbHy4gWMEGsbsdZeCXz7irItjcC3sPUFtf0kuFbDz/ixG7ArTxmDjLXDmezHubeNikyKGVyQ==" crossorigin="anonymous">[m
+[31m-        <title>My scratchboard page</title>[m
+[32m+[m[32m        <title>My Scratchboard Page</title>[m
+     </head>[m
+ [m
+     <body>[m

@@ -1,2 +1,22 @@
+# Python
 *.pyc
 __pycache__
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Environment variables
+.env
+.env.*
+
+# SQLite databases
+*.db
+*.sqlite3
+
+# Flask instance folder
+instance/
+
+# Logs
+*.log
